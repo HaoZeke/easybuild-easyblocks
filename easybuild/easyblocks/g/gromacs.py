@@ -310,6 +310,16 @@ class EB_GROMACS(CMakeMake):
             self.cfg.update('configopts', '-DGMX_HWLOC=ON')
             self.cfg.update('configopts', '-DHWLOC_DIR=%s' % get_software_root('hwloc'))
 
+        # Enable HDF5 support (H5MD files, added in v2026) if it's listed as dependency, so CMake fails
+        # if it can not find it; disable it otherwise, so an HDF5 on the build host is not picked up
+        if gromacs_version >= '2026' and '-DGMX_USE_HDF5' not in self.cfg['configopts']:
+            hdf5_root = get_software_root('HDF5')
+            if hdf5_root:
+                self.cfg.update('configopts', '-DGMX_USE_HDF5=ON')
+                self.cfg.update('configopts', '-DHDF5_ROOT=%s' % hdf5_root)
+            else:
+                self.cfg.update('configopts', '-DGMX_USE_HDF5=OFF')
+
         # Ensure that the GROMACS log files report how the code was patched
         # during the build, so that any problems are easier to diagnose.
         # The GMX_VERSION_STRING_OF_FORK feature is available since 2020.
